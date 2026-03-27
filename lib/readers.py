@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from sqlalchemy import asc as sa_asc, desc as sa_desc, or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from .models import Customer, Order, Product
 
@@ -48,15 +48,15 @@ def get_product_by_id(session: Session, product_id: int) -> Optional[Product]:
 
 
 def get_all_orders(session: Session) -> List[Order]:
-    return session.query(Order).all()
+    return session.query(Order).options(joinedload(Order.customer), joinedload(Order.product)).all()
 
 
 def get_order_by_id(session: Session, order_id: int) -> Optional[Order]:
-    return session.get(Order, order_id)
+    return session.query(Order).filter(Order.id == order_id).options(joinedload(Order.customer), joinedload(Order.product)).first()
 
 
 def get_orders_by_customer(session: Session, customer_id: int) -> List[Order]:
-    return session.query(Order).filter(Order.customer_id == customer_id).all()
+    return session.query(Order).filter(Order.customer_id == customer_id).options(joinedload(Order.customer), joinedload(Order.product)).all()
 
 
 # ── Filtered / sorted queries ─────────────────────────────────────────────────
@@ -108,8 +108,13 @@ def query_orders(
     date_start: Optional[datetime] = None,
     date_end: Optional[datetime] = None,
 ) -> List[Order]:
-    """Return orders with optional search, dropdown filters, date range, and sort."""
+    """Return orders with optional search, dropdown filters, date range, and sort.
+    
+    Eagerly loads customer and product relationships to avoid DetachedInstanceError
+    when the session is closed.
+    """
     q = session.query(Order).join(Order.customer).join(Order.product)
+    q = q.options(joinedload(Order.customer), joinedload(Order.product))
     if search:
         term = f"%{search}%"
         q = q.filter(or_(Customer.name.ilike(term), Product.name.ilike(term)))
