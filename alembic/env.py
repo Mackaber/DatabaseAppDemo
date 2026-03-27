@@ -5,7 +5,7 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 
 # Import the project's Base so Alembic can detect model changes
-from databaseappdemo.models import Base
+from lib.models import Base
 
 config = context.config
 
