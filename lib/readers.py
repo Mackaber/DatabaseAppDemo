@@ -4,7 +4,7 @@ from typing import List, Optional
 from sqlalchemy import asc as sa_asc, desc as sa_desc, or_
 from sqlalchemy.orm import Session, joinedload
 
-from .models import Customer, Order, Product
+from .models import Customer, Order, Product, Coupon
 
 # ── Sort-column maps ──────────────────────────────────────────────────────────
 
@@ -30,6 +30,9 @@ _ORDER_SORT = {
 }
 
 # ── Simple get-all / get-by-id (unchanged) ────────────────────────────────────
+
+def get_all_coupons(session: Session) -> List[Coupon]:
+    return session.query(Coupon).all()
 
 def get_all_customers(session: Session) -> List[Customer]:
     return session.query(Customer).all()

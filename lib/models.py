@@ -52,3 +52,13 @@ class Order(Base):
             f"Order(id={self.id!r}, customer_id={self.customer_id!r}, "
             f"product_id={self.product_id!r}, quantity={self.quantity!r}, date={self.date!r})"
         )
+
+class Coupon(Base):
+    __tablename__ = "coupons"
+    
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(255), nullable=False)
+    discount: Mapped[float] = mapped_column(Float, nullable=False)
+    
+    def __repr__(self) -> str:
+        return f"Coupon(id={self.id!r}, code={self.code!r}, discount={self.discount!r})"

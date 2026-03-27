@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from lib.database import SessionLocal
-from lib.readers import query_customers, query_orders, query_products
+from lib.readers import query_customers, query_orders, query_products, get_all_coupons
 import lib.cached as cached
 import lib.live as live
 
@@ -72,7 +72,7 @@ def load_orders_cached() -> pd.DataFrame:
 
 page = st.sidebar.radio(
     "Table",
-    ["👤 Customers", "📦 Products", "🛒 Orders"],
+    ["👤 Customers", "📦 Products", "🛒 Orders", "Coupons"],
     label_visibility="collapsed",
 )
 
@@ -93,8 +93,11 @@ if st.sidebar.button("🔄 Refresh / clear cache"):
 
 
 # ── Page Router ───────────────────────────────────────────────────────────────
-
-if page == "👤 Customers":
+if page == "Coupons":
+    rows = get_all_coupons(SessionLocal())
+    df = pd.DataFrame([{"ID": r.id, "Code": r.code, "Discount": f"{r.discount}%"} for r in rows])
+    st.dataframe(df, use_container_width=True, hide_index=True)
+elif page == "👤 Customers":
     full_df = load_customers_cached()
     orders_full = load_orders_cached()
 
